@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Rue des Jeux : chaque joueur ne lit et n'écrit que ses propres documents. Tout le reste est fermé.
+    match /data/users/{uid}/{doc} {
+      function moi() { return request.auth != null && request.auth.uid == uid; }
+      function joueur(d) {
+        return d.keys().hasOnly(['pseudo', 'avatar', 'cree', 'maj'])
+          && d.pseudo is string && d.pseudo.size() <= 40 && d.avatar is string && d.avatar.size() <= 20
+          && d.cree is number && d.maj is number;
+      }
+      function partie(d) {
+        return d.keys().hasOnly(['maj', 'json']) && d.maj is number && d.json is string && d.json.size() < 400000;
+      }
+      allow read, delete: if moi();
+      allow create, update: if moi() && (
+        (doc == 'joueur' && joueur(request.resource.data)) ||
+        (doc.matches('([a-z-]{2,40}-)?partie[0-2]') && partie(request.resource.data)));
+    }
+  }
+}

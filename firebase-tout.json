@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "public": "tout",
+    "ignore": ["**/.*", "README.md"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'; object-src 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ] },
+      { "source": "**/*.@(webp|png|jpg|mp3|mp4|woff2|json|txt)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+      { "source": "c/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    ]
+  }
+}
