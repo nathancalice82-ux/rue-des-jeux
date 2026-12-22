@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "public": "porte",
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [{ "source": "**", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=300" },
+      { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'; object-src 'none'" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ] }]
+  }
+}
