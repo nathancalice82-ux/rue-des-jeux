@@ -4,16 +4,29 @@
 <meta name="description" content="Des jeux faits maison, gratuits et sans publicité. Au numéro 1 : Casse &amp; Cash, la casse automobile en 3D.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8ec5ee" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0a1230" media="(prefers-color-scheme:dark)">
-<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Rue des Jeux"><meta property="og:description" content="Des jeux faits maison, gratuits et sans publicité."><meta property="og:url" content="https://rue-des-jeux.web.app/"><meta property="og:image" content="https://nathancalice82-ux.github.io/rue-des-jeux/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Rue des Jeux"><meta property="og:description" content="Des jeux faits maison, gratuits et sans publicité."><meta property="og:url" content="https://rue-des-jeux.web.app/"><meta property="og:image" content="https://rue-des-jeux.web.app/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://rue-des-jeux.web.app/">
-<!-- La porte : cette page est à l'adresse du site (connexion, parties gardées dans l'appareil) ; tout le reste vient de l'adresse ci-dessous. -->
+<link rel="icon" type="image/png" href="https://rue-des-jeux.web.app/icone-192.png"><link rel="apple-touch-icon" href="https://rue-des-jeux.web.app/icone-180.png">
+<!-- La porte : cette page est à l'adresse du site (connexion, parties gardées dans l'appareil) ; tout le reste vient de l'adresse ci-dessous.
+     Si elle ne répond pas (pas encore ouverte, en panne ou bloquée), on prend la copie rangée à côté de cette page. -->
 <base href="https://nathancalice82-ux.github.io/rue-des-jeux/">
-<link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="rue.css" id="css-rue">
+<script>
+(function () {
+  var ici = location.origin + '/', base = document.querySelector('base'), entre = false;
+  function essayer() {
+    var c = document.createElement('link'); c.rel = 'stylesheet'; c.id = 'css-rue'; c.href = 'rue.css'; c.onload = entrer; c.onerror = function () { secours(c); };
+    document.head.appendChild(c); setTimeout(function () { secours(c); }, 6000);
+  }
+  function secours(c) { if (entre || base.href === ici) return; base.href = ici; c.onload = c.onerror = null; c.remove(); essayer(); }
+  function entrer() {
+    if (entre) return; entre = true; var s = document.createElement('script'); s.type = 'module'; s.src = 'rue.js';
+    if (document.body) document.body.appendChild(s); else addEventListener('DOMContentLoaded', function () { document.body.appendChild(s); });
+  }
+  essayer(); setTimeout(function () { var p = document.querySelector('#attente p'); if (p) p.hidden = false; }, 20000);
+})();
+</script>
 <style>#attente{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#8ec5ee,#e6f3fb);color:#10264d;font:500 17px/1.4 system-ui,sans-serif}#attente b{padding:15px 26px;color:#fff;background:#1a4fa6;border:7px solid #1d6b47;border-radius:9px;font-size:25px;letter-spacing:.05em;text-transform:uppercase}#attente a{color:#1a4da3;font-weight:700;text-decoration:underline}@media(prefers-color-scheme:dark){#attente{background:linear-gradient(#0a1230,#27427c);color:#eef4fd}#attente a{color:#8db8ff}}</style>
 </head>
 <body>
 <div id="attente"><b>Rue des Jeux</b><p hidden>La rue ne répond pas. Vérifie ta connexion, puis <a href="https://rue-des-jeux.web.app/">recharge la page</a>.</p><noscript><p>Active JavaScript dans ton navigateur pour entrer dans la rue.</p></noscript></div>
-<script>setTimeout(function(){var p=document.querySelector('#attente p');if(p)p.hidden=false},15000)</script>
-<script type="module" src="rue.js"></script>
 </body></html>
