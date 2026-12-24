@@ -1,0 +1,8 @@
+// Félinement Vôtre : toutes les petites images de l'interface voyagent dans un seul fichier (dessins.json, fait par fab/dessins.py).
+const U = {}; let fait = null;
+/** l'adresse d'une petite image : dessin('k_patte') */
+export const dessin = n => U[n] || `./${n}.webp`;
+/** ouvre le paquet : chaque image reçoit son adresse, et le style la retrouve sous le nom --k_patte, --u_poste… */
+export const ouvrirDessins = boite => fait ||= fetch('./dessins.json').then(r => { if (!r.ok) throw new Error('dessins ' + r.status); return r.json(); }).then(J => { for (const n in J) { const b = atob(J[n]), t = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) t[i] = b.charCodeAt(i); U[n] = URL.createObjectURL(new Blob([t], { type: 'image/webp' })); if (/^[ku]_/.test(n)) boite.style.setProperty('--' + n, `url("${U[n]}")`); } }).catch(e => { fait = null; throw e; });
+
+// essai du telechargement

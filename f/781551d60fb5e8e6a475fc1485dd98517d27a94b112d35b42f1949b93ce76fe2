@@ -1,0 +1,48 @@
+// Félinement Vôtre : les pièces en plus, derrière la porte du fond. Le rayon des accessoires, puis le salon des câlins et son jardin.
+import * as T from './three.module.min.js';
+import { V, borne } from './monde.js';
+import { Boutique, img } from './boutique.js';
+const PLANS = { rayon: { a: [-3.2, 0, -13.2], b: [3.2, 3.25, -8.2], c: [-.1, 1.5, -10.7], q: [-.2, 1.2, -10.7] }, salon: { a: [-3.2, 0, -20.05], b: [3.2, 3.25, -13.4], c: [-.1, 1.4, -16.7], q: [0, 1.2, -16.8] } };
+const NOMS = ['boutique', 'rayon', 'salon'], PORTE = new T.Box3(V(-.72, 0, -8.22), V(.18, 2.09, -7.95)), ARCHE = new T.Box3(V(-1.17, 0, -13.45), V(.63, 2.34, -13.15));
+/** dans quelle pièce est ce z ? 0 boutique, 1 rayon, 2 salon */
+export const salleDe = z => z > -8.1 ? 0 : z > -13.3 ? 1 : 2;
+export class Annexes {
+  constructor(app) { this.a = app; const m = this.m = app.monde; m.annexes = this; this.p = {}; this.enCours = {}; this.vues = [true, false, false]; this.ici = 0; this.ouverte = [true, false, false]; this.obstacles = []; this.k = 0; this.prive = null; }
+  /** charge une pièce (une seule fois) */
+  charger(n) {
+    return this.enCours[n] ||= (async () => {
+      const m = this.m, b = await Boutique.annexe(n, m.b, PLANS[n]); this.p[n] = b; b.visible = false; if (m.couleurs) b.couleurs(...m.couleurs); if (m.lumK) b.eclairer(m.rendu, m.lumK); m.scene.add(b); if (n === 'salon') await this.jardin(b); m.refletsDus = true; return b; })().catch(e => { delete this.enCours[n]; throw e; }); }
+  /** accorde les pièces avec la partie ; rend une promesse quand tout est là */
+  async maj(d) {
+    const S = d.salles || {}, L = ['rayon', 'salon'].filter(n => S[n]); await Promise.all(L.map(n => this.charger(n))); this.ouvrir(S); this.meubler(d); }
+  ouvrir(S) {
+    const m = this.m, r = !!(S.rayon && this.p.rayon), s = !!(S.salon && this.p.salon && r); this.ouverte = [true, r, s]; if (r && !this.prive) this.detacherPorte(); this.but = r ? 1 : 0; if (this.p.rayon) this.p.rayon.montrer('cloison', !s);
+    m.zones = [[-2.93, 2.93, -7.72, -.30], ...(r ? [[-.52, -.02, -8.85, -7.40], [-2.93, 2.93, -12.95, -8.46]] : []), ...(s ? [[-.92, .38, -14.0, -12.6], [-2.93, 2.93, -19.72, -13.66]] : [])]; }
+  /** quels meubles sont là */
+  meubler(d) {
+    const M = d.meubles || {}, R = this.p.rayon, O = []; if (R) { const c = []; for (let i = 0; i < 4; i++) if (i >= (M.etagere || 0)) c.push('etag' + i); for (let i = 0; i < 2; i++) if (i >= (M.estrade || 0)) c.push('estr' + i); if (!d.salles?.salon) c.push(); const k = c.join() + !!d.salles?.salon; if (k !== this.meublesLu) { this.meublesLu = k; R.caches = new Set([...c, ...(this.ouverte[2] ? ['cloison'] : [])]); R.refaire(); }
+      const U = [[-3.3, -2.74, -9.98, -8.46], [-3.3, -2.74, -11.62, -10.10], [2.74, 3.3, -10.36, -8.84], [2.74, 3.3, -12.0, -10.48]], E = [[1.02, 3.3, -13.2, -12.16], [-3.3, -1.52, -13.2, -12.16]]; for (let i = 0; i < (M.etagere || 0); i++) O.push(U[i]); for (let i = 0; i < (M.estrade || 0); i++) O.push(E[i]); }
+    this.obstacles = O; this.obsPlus?.(O, d); this.m.magasin?.maj(); this.m.salon?.maj(); this.m.meubles = null; this.m.meubler(d); }
+  /** la porte « privé » se détache du mur et s'ouvre vers le rayon */
+  detacherPorte() { const b = this.m.b, G = this.prive = b.detacher([-.7255, -.01, -8.12], [.1855, 2.105, -7.93], -.715, -8.012); for (const o of G.children) if (o.name === 'image') o.visible = false; const d = new T.Mesh(new T.PlaneGeometry(.88, 2.08), new T.MeshStandardMaterial({ color: '#e9e6dc', roughness: .5 })); d.position.set(.45, 1.045, -.030); d.rotation.y = Math.PI; G.add(d); this.dosPorte = d; }
+  colorer() { for (const n in this.p) this.p[n].couleurs(...this.m.couleurs); this.dosPorte?.material.color.copy(this.m.b.mats.boiserie.color); }
+  /** la pièce où l'on est tout de suite, les autres une par une aux images suivantes */
+  eclairer(k) { this.kLum = k; const ici = this.p[NOMS[this.ici]]; this.dues = Object.values(this.p).filter(b => b !== ici); if (ici) ici.eclairer(this.m.rendu, k); this.m.magasin?.eclairer(); if (this.nuit) this.nuit.value = this.m.d.u.nuit.value; }
+  /** les pièces ouvertes, pour refaire leurs reflets une par une */
+  aRefleter() { return ['rayon', 'salon'].filter(n => this.p[n] && this.ouverte[NOMS.indexOf(n)]).map(n => this.p[n]); }
+  salle(z) { return salleDe(z); }
+  chez(z) { const i = salleDe(z); return i ? this.p[NOMS[i]] : null; }
+  vue(z) { return this.vues[salleDe(z)]; }
+  /** lumière des objets : mesurée au milieu de la pièce où l'on est */
+  repere(o) { const n = NOMS[this.ici], b = this.p[n]; return b ? b.sonde(...PLANS[n].q, o) : null; }
+  /** quelles pièces voit-on, à travers les portes ouvertes ? */
+  voir(FR, c, dt) {
+    if (this.dues?.length) this.dues.shift().eclairer(this.m.rendu, this.kLum); const m = this.m, [, r, s] = this.ouverte, i = salleDe(c.z), P = r && FR.intersectsBox(PORTE), A = s && FR.intersectsBox(ARCHE), v = this.vues; v[0] = i === 0 || i === 1 && P || i === 2 && A && P; v[1] = i === 1 || i === 0 && P && this.k > .02 || i === 2 && A; v[2] = i === 2 || i === 1 && A || i === 0 && P && A && this.k > .02;
+    m.b.visible = v[0]; if (this.p.rayon) this.p.rayon.visible = v[1]; if (this.p.salon) this.p.salon.visible = v[2]; const D = m.d.children; for (let j = 0; j < D.length - 1; j++) D[j].visible = v[0]; if (i !== this.ici) { this.ici = i; m.lumieres(); this.a.entreDans?.(i); }
+    if (this.prive) { this.k += (this.but - this.k) * Math.min(1, dt * 2.6); this.prive.rotation.y = this.k * 1.72; } this.frame?.(dt); }
+  /** le jardin derrière les vitres du salon */
+  async jardin(b) { try { const [j, he] = await Promise.all([img('jardin.webp', { rep: false, ani: 8 }), img('herbe.webp', { ani: 8 })]); this.nuit = { value: this.m.d.u.nuit.value }; const g = new T.CylinderGeometry(9.5, 9.5, 7.2, 40, 1, true, Math.PI - .86, 1.72), M = new T.ShaderMaterial({ side: T.BackSide, uniforms: { a: { value: j }, nuit: this.nuit }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }', fragmentShader: 'uniform sampler2D a; uniform float nuit; varying vec2 v; void main(){ vec3 c = texture2D( a, vec2( 1. - v.x, v.y ) ).rgb; gl_FragColor = vec4( c * mix( vec3( 1. ), vec3( .10, .14, .30 ), nuit ), 1. );\n#include <colorspace_fragment>\n}' }); const o = new T.Mesh(g, M); o.position.set(0, 3.1, -16.7); b.add(o); this.fond = o; he.repeat.set(12, 2.6); const p = new T.Mesh(new T.PlaneGeometry(24, 5.2), new T.ShaderMaterial({ uniforms: { a: { value: he }, nuit: this.nuit }, vertexShader: 'varying vec2 v; void main(){ v = uv * vec2( 12., 2.6 ); gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }', fragmentShader: 'uniform sampler2D a; uniform float nuit; varying vec2 v; void main(){ gl_FragColor = vec4( texture2D( a, v ).rgb * mix( vec3( .92 ), vec3( .10, .14, .30 ), nuit ), 1. );\n#include <colorspace_fragment>\n}' })); p.rotation.x = -Math.PI / 2; p.position.set(0, -.032, -25.1); b.add(p); } catch (e) { console.warn('jardin', e); } }
+}
+void borne;
+
+// essai du telechargement

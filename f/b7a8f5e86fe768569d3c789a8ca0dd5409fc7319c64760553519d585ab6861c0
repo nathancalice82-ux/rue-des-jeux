@@ -1,0 +1,11 @@
+// Félinement Vôtre : pose la page du jeu, le lance, le range.
+const PAGE = `<canvas id="toile3d" aria-label="Ta boutique de chats en 3D"></canvas><div id="calque"></div><div id="charge"><i class="vo g"></i><i class="vo d"></i><div class="plaqueT"><b>Félinement Vôtre</b></div><div class="route"><u></u></div><p>La boutique ouvre ses volets…</p><div class="tourner"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 38.500h6"/></svg><b>Tourne ton téléphone</b></div></div>`;
+const ATTENTES = ['On réveille les chats…', 'On compte les croquettes…', 'On cherche les clés…', 'On gonfle les coussins…', 'On enlève les poils du comptoir…', 'On demande au chat de se pousser…', 'On remplit les gamelles…', 'On cache la plume…'];
+/** pendant le chargement, la phrase change */
+const patienter = b => { let i = Math.floor(Math.random() * ATTENTES.length); const t = setInterval(() => { const p = b.querySelector('#charge p'); if (!p || p.dataset.fixe) return clearInterval(t); p.textContent = ATTENTES[i++ % ATTENTES.length]; }, 2300); };
+let boite = null, appli = null, lance = null;
+export async function ouvrir(reprise) { if (!boite) { boite = document.createElement('div'); boite.id = 'felin'; boite.innerHTML = PAGE; document.body.append(boite); patienter(boite); } else boite.hidden = false; if (lance) { if (appli) appli.endormi = false; return { pret: lance }; } lance = import('./ihm.js').then(m => { appli = m.Appli; return appli.demarrer(boite, reprise); }); return { pret: lance }; }
+export function fermer() { if (!boite) return; appli?.sauver(); if (appli) appli.endormi = true; boite.hidden = true; }
+export const etat = () => appli?.etatPartie() || null;
+
+// essai du telechargement

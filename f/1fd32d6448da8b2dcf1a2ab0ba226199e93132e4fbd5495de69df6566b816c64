@@ -1,0 +1,82 @@
+// Félinement Vôtre : tout arrive en douceur, sans à-coup.
+//  1. les photos sont ouvertes par deux ouvriers à part : le jeu n'attend jamais ;
+//  2. un objet nouveau reste caché tant que la carte graphique n'a pas fini de le préparer, un petit bout à chaque image ;
+//  3. un programme de dessin fabriqué une fois est gardé pour toujours ;
+//  4. si le téléphone reprend la mémoire de l'image, tout est refait et la partie continue.
+import * as T from './three.module.min.js';
+T.Material.prototype.dispose = function () { };          // jeter une matière jetait son programme : il fallait le refaire en plein jeu
+const pause = (ms = 0) => new Promise(f => setTimeout(f, ms));
+// ------------------------------------------------ les photos
+const OUVRIER = `onmessage=async e=>{const{id,b,f}=e.data;try{const m=await createImageBitmap(new Blob([b]),{imageOrientation:f?'flipY':'none',premultiplyAlpha:'none',colorSpaceConversion:'none'});postMessage({id,m},[m])}catch(x){postMessage({id,x:''+x})}}`;
+// une image d'un point sur deux, rouge en haut, bleue en bas : elle dit si ce téléphone sait bien retourner une photo
+const TEMOIN = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAACCAIAAAAW4yFwAAAADUlEQVR4XmP4zwAC/wEIAAH/ZQ/9ugAAAABJRU5ErkJggg==';
+let equipe = null;
+function ouvriers() {
+  return equipe ||= new Promise(ok => {
+    let dit = false; const rendre = x => { if (!dit) { dit = true; ok(x); } }; if (typeof Worker === 'undefined' || typeof createImageBitmap === 'undefined') return rendre(null); setTimeout(() => rendre(null), 3000);
+    try {
+      const u = URL.createObjectURL(new Blob([OUVRIER], { type: 'text/javascript' })), att = new Map(); let n = 0, tour = 0;
+      const rate = () => { rendre(null); for (const [, q] of att) q[1](new Error('ouvrier')); att.clear(); }, W = [0, 1].map(() => { const w = new Worker(u); w.onmessage = e => { const q = att.get(e.data.id); if (!q) return e.data.m?.close(); att.delete(e.data.id); clearTimeout(q[2]); if (e.data.m?.width) q[0](e.data.m); else q[1](new Error(e.data.x || 'vide')); }; w.onerror = rate; return w; });
+      const demander = (b, f) => new Promise((a, r) => { const id = ++n; att.set(id, [a, r, setTimeout(() => { if (att.delete(id)) r(new Error('trop long')); }, 9000)]); W[tour++ % 2].postMessage({ id, b, f }, [b]); });
+      const s = atob(TEMOIN), t = new Uint8Array(s.length); for (let i = 0; i < t.length; i++) t[i] = s.charCodeAt(i);
+      demander(t.buffer, true).then(m => { const c = document.createElement('canvas'); c.width = 1; c.height = 2; const g = c.getContext('2d'); g.drawImage(m, 0, 0); const d = g.getImageData(0, 0, 1, 2).data; m.close(); rendre(d[2] > 180 && d[0] < 80 && d[4] > 180 && d[6] < 80 ? { demander } : null); }).catch(() => rendre(null));
+    } catch { rendre(null); }
+  });
+}
+/** une photo webp avec des trous : elle passe par le chemin ordinaire, pour garder la couleur de ses bords */
+const trouee = v => { const s = String.fromCharCode(v[12], v[13], v[14], v[15]); return s === 'VP8X' ? (v[20] & 16) > 0 : s !== 'VP8 '; };
+const simple = async u => { const i = new Image(); i.decoding = 'async'; await new Promise((ok, non) => { i.onload = ok; i.onerror = () => non(new Error('image ' + u)); i.src = u; }); await i.decode?.().catch(() => 0); return i; };
+async function ouvrirPhoto(n, retourner) {
+  const u = './' + n, W = await ouvriers(); if (!W) return simple(u); let r = await fetch(u).catch(() => null); if (!r?.ok) { await pause(350); r = await fetch(u); } if (!r.ok) throw new Error('image ' + n); const b = await r.arrayBuffer(); if (b.byteLength < 40 || trouee(new Uint8Array(b, 0, 32))) return simple(u); return W.demander(b, retourner).catch(() => simple(u)); }
+const connues = new Set();
+/** charge une photo. o : { lin : pas une couleur ; rep : false = ne se répète pas ; ani ; net : sans version réduite ; droit : ne pas la retourner } */
+export async function photo(n, o = {}) {
+  const flip = !(o.net || o.droit), s = await ouvrirPhoto(n, flip), t = new T.Texture(s); t.name = n; t.flipY = flip && !('close' in s); t.colorSpace = o.lin ? T.NoColorSpace : T.SRGBColorSpace; if (o.rep !== false) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = o.ani ?? 4; if (o.net) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; }
+  t.userData = { n, flip, l: s.width, h: s.height }; t.onUpdate = donnee; t.needsUpdate = true; connues.add(new WeakRef(t));
+  // jetée trop tôt, alors que quelqu'un s'en sert encore ? on la rouvre toute seule
+  t.dispose = () => { T.Texture.prototype.dispose.call(t); if (t.userData.la) { t.userData.la = false; t.userData.range = true; } }; Object.defineProperty(t, 'image', { get() { const d = t.source.data; if (!d && t.userData.range && !t.userData.ferme) { Douceur.rates.push(n); void rouvrir(t).catch(() => 0); } return d; }, set(x) { t.source.data = x; } }); return t; }
+/** la carte a sa copie : on rend la mémoire de la nôtre */
+function donnee(t) { const s = t.source.data; t.userData.la = true; if (!s) return; s.close?.(); t.source.data = null; }
+/** jette la copie de la carte ; rouvrir() la remettra */
+export function ranger(t) { if (t.userData.la) t.dispose(); }
+export async function rouvrir(t) { if (!t.userData.range) return t; t.userData.range = false; const s = await ouvrirPhoto(t.userData.n, t.userData.flip); t.flipY = t.userData.flip && !('close' in s); t.source.data = s; t.needsUpdate = true; return t; }
+// ------------------------------------------------ les objets
+const un = { q: null, traverse(f) { f(this.q); }, traverseVisible() { } }, sorte = q => q.material && (q.isMesh || q.isSprite || q.isLine || q.isPoints), poids = t => (t.userData?.l || t.image?.width || 1) * (t.userData?.h || t.image?.height || 1);
+const ajouter = T.Object3D.prototype.add;
+T.Object3D.prototype.add = function (...L) { if (L.length > 1) { for (const o of L) this.add(o); return this; } ajouter.call(this, L[0]); const d = Douceur.la; if (d?.actif && L[0]) d.voir(L[0]); return this; };
+export class Douceur {
+  static la = null; static rates = [];
+  /** ce que la carte a en mémoire, pour les essais */
+  static bilan() { const L = []; for (const w of connues) { const t = w.deref(); if (t?.userData.la) L.push([t.name, Math.round(t.userData.l * t.userData.h * 4 * (t.generateMipmaps ? 1.333 : 1) / 104857.6) / 10]); } return L.sort((a, b) => b[1] - a[1]); }
+  constructor(m) { this.m = m; this.r = m.rendu; this.file = []; this.plusTard = []; this.mats = new WeakSet(); this.matsR = new WeakSet(); this.dedans = new WeakSet(); this.actif = false; Douceur.la = this; }
+  /** les photos de cette matière que la carte n'a pas encore */
+  photos(m) { const L = [], P = this.r.properties, v = t => { if (t?.isTexture && !t.isRenderTargetTexture && t.version > 0 && t.source.data && P.get(t).__version !== t.version && !L.includes(t)) L.push(t); }; for (const k in m) v(m[k]); if (m.uniforms) for (const k in m.uniforms) { const x = m.uniforms[k]?.value; Array.isArray(x) ? x.forEach(v) : v(x); } return L; }
+  /** un objet vient d'entrer dans la scène : s'il y a du travail, on le cache le temps de le faire */
+  voir(o) {
+    if (this.dedans.has(o)) return; let x = o; while (x.parent) x = x.parent; if (x !== this.m.scene && x !== this.m.autre) return; const L = []; o.traverse(q => { if (sorte(q)) L.push(q); }); if (!L.some(q => [].concat(q.material).some(m => !this.mats.has(m) || this.photos(m).length))) return;
+    for (const q of L) if (q.layers.mask) { q.masque = q.layers.mask; q.layers.mask = 0; } this.dedans.add(o); this.file.push({ o, L, i: 0, T: [], P: new Set(), t: 0, s: x }); }
+  /** envoie une photo à la carte, sans se presser ; la promesse dit quand elle y est */
+  envoyer(...T) { return new Promise(ok => { this.file.push({ o: null, L: [], i: 0, T: T.filter(Boolean), P: new Set(), t: 0, s: this.m.scene, cache: true, ok }); if (!this.actif) this.frame(50, 1e9); }); }
+  /** la même chose pour les reflets : une image à part demande ses propres programmes */
+  miroir(scene, cible) { return new Promise(ok => { const L = []; scene.traverse(q => { if (sorte(q) && ![].concat(q.material).every(m => this.matsR.has(m))) L.push(q); }); if (!L.length) return ok(); this.file.push({ o: null, L, i: 0, T: [], P: new Set(), t: 0, s: scene, cache: true, miroir: cible, ok }); }); }
+  /** prépare à l'avance, quand il n'y a rien d'autre à faire */
+  avance(...L) { for (const q of L) this.plusTard.push(q); }
+  /** à chaque image : quelques millisecondes de préparation, pas plus */
+  frame(ms = 4, px = 1.15e6) {
+    if (!this.file.length) { if (!this.plusTard.length || (this.creux = (this.creux || 0) + 1) < 20) return; this.creux = 0; const o = this.plusTard.shift(); this.file.push({ o, L: [o], i: 0, T: [], P: new Set(), t: 0, s: this.m.scene, cache: true }); } const t0 = performance.now(), r = this.r; let envoi = 0, neufs = 0;
+    for (let k = 0; k < this.file.length; k++) {
+      const e = this.file[k]; let assez = false;
+      while (e.i < e.L.length) { if (performance.now() - t0 > ms || neufs > 1 && ms < 9) { assez = true; break; } const q = e.L[e.i++]; for (const m of [].concat(q.material)) { const M = e.miroir ? this.matsR : this.mats; if (!M.has(m)) { const n = r.info.programs.length, tm = r.toneMapping; un.q = q; if (e.miroir) { r.toneMapping = T.NoToneMapping; r.setRenderTarget(e.miroir, 0); } try { r.compile(un, this.m.vue, e.s); } catch (x) { console.warn('douceur', x?.message); } if (e.miroir) { r.setRenderTarget(null); r.toneMapping = tm; } neufs += r.info.programs.length - n; M.add(m); const p = r.properties.get(m); for (const y of p.programs?.values() || [p.currentProgram]) if (y && !y.vu) e.P.add(y); } for (const t of this.photos(m)) if (!e.T.includes(t)) e.T.push(t); } }
+      if (assez) return; while (e.T.length) { const t = e.T[0], n = poids(t); if (envoi && envoi + n > px || performance.now() - t0 > ms * 1.6) { assez = true; break; } e.T.shift(); if (r.properties.get(t).__version !== t.version && t.source.data) { r.initTexture(t); envoi += n; } } if (assez) return;
+      // la carte a-t-elle fini ? puis on lit la liste des réglages de chaque programme, un par image : c'est long aussi
+      e.t++; if (e.t < 400) { let att = false; for (const y of e.P) { if (y.vu) { e.P.delete(y); continue; } if (!y.isReady()) { att = true; continue; } if (envoi || neufs || performance.now() - t0 > ms) { att = true; break; } y.getUniforms(); y.getAttributes(); y.vu = true; e.P.delete(y); neufs++; if (ms < 9) { att ||= e.P.size > 0; break; } } if (att) continue; }
+      this.file.splice(k--, 1); e.o && this.dedans.delete(e.o); e.ok?.(); if (!e.cache) for (const q of e.L) if (q.masque) { q.layers.mask = q.masque; q.masque = 0; } } }
+  /** derrière l'écran de chargement : tout préparer d'un coup */
+  async tout(scene, progres) { const L = []; scene.traverse(q => { if (sorte(q)) L.push(q); }); const e = { o: scene, L, i: 0, T: [], P: new Set(), t: 0, s: scene, cache: true }; this.file.unshift(e); let n = 0; while (this.file.includes(e) && n++ < 900) { this.frame(14, 3e6); progres?.(L.length ? (e.i / L.length) * .7 + (e.T.length || e.P.size ? 0 : .3) : 1); await pause(e.P.size && !e.T.length && e.i >= L.length ? 12 : 0); } }
+  /** le téléphone a repris la mémoire de l'image (trop d'applis, retour d'une autre appli) : on refait tout, sans perdre la partie */
+  veiller(toile, perdu, rendu) {
+    toile.addEventListener('webglcontextlost', e => { e.preventDefault(); this.perdu = true; const F = this.file; this.file = []; for (const q of F) { for (const x of q.L) if (x.masque) { x.layers.mask = x.masque; x.masque = 0; } q.ok?.(); } perdu?.(); });
+    toile.addEventListener('webglcontextrestored', async () => { this.mats = new WeakSet(); this.matsR = new WeakSet(); this.dedans = new WeakSet(); const L = []; for (const w of connues) { const t = w.deref(); if (!t) connues.delete(w); else if (t.userData.la && !t.source.data) L.push(t); } await Promise.all(L.map(async t => { try { const s = await ouvrirPhoto(t.userData.n, t.userData.flip); t.flipY = t.userData.flip && !('close' in s); t.source.data = s; t.needsUpdate = true; } catch { } })); await rendu?.(); this.perdu = false; }); }
+}
+
+// essai du telechargement
