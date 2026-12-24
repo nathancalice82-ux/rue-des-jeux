@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Félinement Vôtre</title>
+<link rel="stylesheet" href="felin.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#24549f;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#ancien{display:none;height:100%;align-items:center;justify-content:center;padding:0 12%;color:#fff;font:20px/1.4 sans-serif;text-align:center}</style>
+</head>
+<body>
+<div id="ancien"><p><b>Il faut une petite mise à jour.</b><br>Ouvre le Play Store, cherche « Android System WebView », touche « Mettre à jour », puis rouvre le jeu.</p></div>
+<script>window.__leger=/leger/.test(location.search);window.APPLI="1.3";(function(){var m=/Chrome\/(\d+)/.exec(navigator.userAgent);if(m&&+m[1]<105){window.ANCIEN=1;document.getElementById("ancien").style.display="flex"}})();</script>
+<script type="module">if (!window.ANCIEN) import('./felin.js').then(m => m.ouvrir()).then(o => o.pret).catch(e => { console.error(e); window.Appli?.casse?.(); });</script>
+</body>
+</html>

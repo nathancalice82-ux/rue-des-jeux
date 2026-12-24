@@ -1,0 +1,23 @@
+// Félinement Vôtre : les mises à jour, dans l'application Android. L'application cherche, télécharge et vérifie toute seule ; ici, on le dit au joueur.
+import { ic } from './icones.js';
+import { $, net } from './feuilles.js';
+const CLE = 'felinement-votre-version', pont = () => self.Appli?.infos ? self.Appli : null, liste = L => L?.length ? `<ul class="neufs">${L.slice(0, 4).map(t => `<li>${ic('patte')}<span>${net(t)}</span></li>`).join('')}</ul>` : '';
+export const MiseAJour = {
+  /** le jeu est ouvert : l'application peut chercher s'il y a du neuf, et on raconte ce qui a changé depuis la dernière fois */
+  brancherMaj() {
+    const A = pont(); if (!A) return; self.__maj = m => this.majDit(m); try { this.majI = JSON.parse(A.infos()); } catch { this.majI = {}; } A.pret(); const v = this.majI.version, avant = (() => { try { const x = localStorage.getItem(CLE); localStorage.setItem(CLE, v); return x; } catch { return v; } })();
+    if (v && avant !== v && this.ancienne) this.quandLibre(() => { this.pause(true); this.enveloppe({ de: 'Rue des Jeux', timbre: 'bengal', texte: `<p>Ton jeu est à jour : version ${net(v)} !</p>${liste(this.majI.neuf)}`, bouton: 'Super', fini: () => this.pause(false) }); }); },
+  /** attend que le joueur n'ait rien ouvert, trois secondes de suite */
+  quandLibre(f) { let n = 0; clearInterval(this.majA); this.majA = setInterval(() => { n = this.libre() && !this.pg && !this.arrete && !this.ordiE && !this.poteau && !document.hidden && !$('.voile', this.calq) ? n + 1 : 0; if (n > 5) { clearInterval(this.majA); f(); } }, 500); },
+  /** ce que dit l'application */
+  majDit(m) {
+    const A = pont(), e = m.etat; if (!A) return; if (e === 'prend') return this.majTicket(m.part || 0); this.majTicket(null); const b = $('.poste .majB u', this.calq), dire = (court, long, i, c) => { if (!b) return this.avis(long, i, c); b.textContent = court; this.sons.bip?.(c === 'mal' ? 'non' : 'cran'); }; if (b) b.textContent = 'Chercher une mise à jour';
+    if (e === 'ajour') return dire('C’est la dernière !', 'Tu as déjà la dernière version', 'ok', 'bon'); if (e === 'rate') return dire('Pas d’internet', 'Impossible de chercher : pas d’internet', 'croix', 'mal'); if (e === 'coupe') return this.avis('La mise à jour s’est arrêtée. Elle reprendra toute seule.', 'patte'); if (e === 'plein') return this.avis(`Pas assez de place dans ton téléphone : il faut ${m.mo + 30} Mo`, 'croix', 'mal');
+    if ((this.majVue === e + m.version || !this.ancienne) && !m.demande) return; // à la toute première partie, on laisse jouer : elle se mettra en place à la prochaine ouverture
+    const L = { neuve: ['Une nouvelle mise à jour !', `<p>La version ${net(m.version)} est là. Elle pèse ${m.mo} Mo.</p>`, 'Installer', () => { this.majTicket(0); A.installer(); }], prete: ['La mise à jour est prête !', `<p>Version ${net(m.version)}. Ta partie est gardée.</p>`, 'Relancer le jeu', () => { this.sauver(); setTimeout(() => A.relancer(), 250); }], appli: ['Une grande mise à jour !', `<p>La version ${net(m.version)} se prend sur la page du jeu. Ta partie est gardée.</p>`, 'Ouvrir la page', () => { this.sauver(); A.page(); }] }[e]; if (!L) return;
+    if (this.pg?.matches?.('.posteV')) this.rangerPoste(); this.quandLibre(() => { this.majVue = e + m.version; this.pause(true); this.enveloppe({ de: 'Rue des Jeux', timbre: 'bengal', texte: `<p>${L[0]}</p>${L[1]}${liste(m.neuf)}`, bouton: L[2], second: { t: 'Plus tard', f: () => this.pause(false) }, fini: () => { this.pause(false); L[3](); } }); }); },
+  /** le petit ticket qui montre où en est le téléchargement ; null : on le range */
+  majTicket(x) { if (x === null) { this.majE?.remove(); this.majE = null; return; } if (!this.majE?.isConnected) { this.majE = document.createElement('div'); this.majE.className = 'majT'; this.majE.innerHTML = '<span></span><i><u></u></i>'; this.b.append(this.majE); } const n = Math.floor(x * 100); if (n !== this.majN) { this.majN = n; $('span', this.majE).textContent = `Mise à jour : ${n} %`; $('u', this.majE).style.width = n + '%'; } else if (!$('span', this.majE).textContent) $('span', this.majE).textContent = `Mise à jour : ${n} %`; },
+  /** l'étiquette sur le poste de radio */
+  majEtiquette(e) { const A = pont(); if (!A) return; const b = document.createElement('button'); b.className = 'majB'; b.innerHTML = `<b>Version ${net(this.majI?.version || '')}</b><u>Chercher une mise à jour</u>`; b.onclick = () => { $('u', b).textContent = 'Je cherche…'; this.sons.bip?.('cran'); A.chercher(); }; $('.poste', e).append(b); },
+};
