@@ -63,6 +63,12 @@ h1{--W:min(90vw,430px);flex:none;width:var(--W);height:calc(var(--W)*.5);margin:
 .bt::before{content:"";position:absolute;inset:-7px -6px -6px;z-index:-1;border:solid transparent;border-width:21px 20px 25px;border-image:url(rouge.webp) 63 60 75 60 fill/21px 20px 25px stretch}
 .bt:active{padding:4px 22px 3px}.bt:active::before{border-image-source:url(rouge_b.webp)}
 .bt.grand{min-width:min(86vw,340px);min-height:76px;margin:6px 0 4px;font-size:32px}
+.bt.creme{color:var(--encre);text-shadow:0 1px 0 rgba(255,255,255,.75)}.bt.creme::before{border-image-source:url(creme.webp)}.bt.creme:active::before{border-image-source:url(creme_b.webp)}
+.bt.large{min-width:min(86vw,340px);max-width:min(90vw,356px);min-height:74px;margin:2px 0 4px;padding-top:2px;font-size:25px;text-wrap:balance}
+.deja{margin:12px 0 -4px;font-size:22px;line-height:1.1;color:var(--creme);text-shadow:0 1px 3px rgba(4,14,44,.95),0 0 9px rgba(4,14,44,.8)}
+.neuf{position:absolute;right:-14px;top:-25px;z-index:1;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#ffd65c;box-shadow:inset 0 0 0 2.5px #ffd65c,inset 0 0 0 4.5px #b8232f,0 2px 5px rgba(0,0,0,.45);font:900 17px/1 Peinte,sans-serif;color:#b8232f;text-shadow:none;transform:rotate(12deg)}
+/* on vient du jeu pour la mise à jour : elle passe devant */
+.dabord-maj.android .premier{display:none}.dabord-maj.android .deja{font-size:26px}.dabord-maj.android .bt.large{min-height:92px;font-size:31px}
 .comment{margin-top:auto;padding:9px 16px 11px;border:0;border-radius:4px;background:#1d4488;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 1px 3px rgba(4,14,44,.6);font:400 20px/1.1 Feutre,sans-serif;color:var(--creme);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .carre{flex:none;align-items:center;gap:14px;margin:4px 0;padding:11px 16px 11px 11px;background:var(--papier);border-radius:7px;box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 4px var(--papier),inset 0 0 0 5.5px #c8323d,0 3px 7px rgba(0,0,0,.5);font-size:19px;line-height:1.15;text-align:left}
 .carre svg{flex:none;width:112px;height:112px}.carre figcaption{max-width:8.4em}
@@ -73,7 +79,8 @@ h1{--W:min(90vw,430px);flex:none;width:var(--W);height:calc(var(--W)*.5);margin:
 .notice::after{content:"";position:absolute;left:50%;top:-24px;width:202px;height:78px;transform:translateX(-50%);background:url(pince.webp) center/100% 100% no-repeat}
 .feuille{position:relative;padding:32px 14px 8px;background:linear-gradient(rgba(255,253,244,0) 24px,rgba(0,0,0,0) 25px),repeating-linear-gradient(rgba(0,0,0,0) 0 26px,rgba(70,110,185,.17) 26px 27px),var(--papier);box-shadow:0 1px 2px rgba(30,12,0,.55),0 3px 8px rgba(30,12,0,.35)}
 .notice h2{margin:0 0 14px;font:900 33px/1 Peinte,sans-serif;text-align:center;outline:0}
-.lu .si-parti,.parti .si-lu{display:none!important}
+.si-maj{display:none}.maj .si-maj{display:block}.maj h2 .si-maj{display:inline}
+.lu .si-parti,.parti .si-lu,.maj .si-lu,.maj .pas-maj{display:none!important}.parti .si-parti.si-maj{display:block}.maj h2 .si-parti{display:none}
 .notice ol{margin:0;padding:0;list-style:none;counter-reset:n}
 .notice li{position:relative;min-height:62px;margin:0 0 15px;padding-left:64px;counter-increment:n;text-wrap:pretty}
 .notice li b{display:block;margin-bottom:1px;font:900 23px/1.1 Peinte,sans-serif}
@@ -111,7 +118,7 @@ footer{max-width:36em;margin:28px auto 0;font-size:18px;text-align:center;text-w
 @media (min-width:700px) and (orientation:portrait){.entree{padding-top:148px;gap:26px}h1{--W:min(72vw,640px)}.papier{padding:9px 24px 12px;font-size:32px}.papier.petit{font-size:26px}.bt.grand{min-width:460px;min-height:104px;font-size:46px}.bt.grand::before{border-width:29px 28px 35px;border-image-width:29px 28px 35px}.comment{font-size:26px;padding:12px 24px 15px}
 .vo::before,.yeux{width:270px;top:26px}.vo::after{background-size:150px 37px;background-position:3px 180px,3px 88%}.notice{width:min(620px,84vw);font-size:23px}}
 /* téléphone couché, ordinateur */
-@media (min-width:700px),(orientation:landscape){.comptoir ul{grid-template-columns:1fr 1fr;gap:26px}}
+@media (min-width:700px),(orientation:landscape){.comptoir ul{grid-template-columns:1fr 1fr;gap:26px}.comptoir li:first-child{grid-column:1/-1;justify-self:center;width:min(100%,760px)}}
 @media (min-width:760px) and (min-aspect-ratio:1/1){
 .devanture{background-size:100% auto}.comptoir{background-size:100% auto}
 .mur{height:calc(var(--H)*1)}.ouvre .devanture{min-height:var(--H)}
@@ -126,7 +133,7 @@ footer{max-width:36em;margin:28px auto 0;font-size:18px;text-align:center;text-w
 @media (max-height:520px) and (orientation:landscape){
 :root{--H:max(100vh,330px)}@supports (height:100svh){:root{--H:max(100svh,330px)}}
 .entree{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;justify-items:center;gap:8px 18px;padding:84px calc(env(safe-area-inset-right) + 20px) 14px calc(env(safe-area-inset-left) + 20px)}
-h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/9;align-self:center;margin:0}.appli h1,.ios h1{align-self:start}
+h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/12;align-self:start;margin:0}
 .entree>:not(h1),.agir>*{grid-column:2}.papier{font-size:19px}.papier.petit{font-size:17px}.bt.grand{min-height:60px;min-width:min(40vw,320px);font-size:26px}.comment{margin-top:2px}
 .vo::before,.yeux{width:min(130px,60%);top:14px}.vo::after{background-size:78px 20px}.carre svg{width:84px;height:84px}
 }
@@ -138,32 +145,44 @@ h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/9;align-self:center
 (function () {
   var u = navigator.userAgent, c = document.documentElement.classList, ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(u);
   c.add('js', ios ? 'ios' : android ? 'android' : 'ordi');
+  if (/[?&]maj\b/.test(location.search)) c.add('dabord-maj');
   if (android && /; wv\)|FBAN|FBAV|Instagram|Snapchat|musical_ly|BytedanceWebview|TikTok/i.test(u)) c.add('appli');
 })();
 </script>
 <header class="devanture">
   <picture class="mur"><source media="(min-width:760px) and (min-aspect-ratio:1/1)" srcset="mur_l.webp"><img src="mur_p.webp" width="1072" height="1110" alt=""></picture>
   <section class="notice" aria-labelledby="notice-titre"><div class="feuille">
-    <h2 id="notice-titre" tabindex="-1"><span class="si-parti">Ton jeu se télécharge</span><span class="si-lu">Comment l’installer</span></h2>
-    <ol>
+    <h2 id="notice-titre" tabindex="-1"><span class="si-parti">Ton jeu se télécharge</span><span class="si-lu">Comment l’installer</span><span class="si-maj">Ta mise à jour se télécharge</span></h2>
+    <ol class="si-maj">
+      <li><b>Garde ton jeu</b>Surtout, ne le supprime pas : c’est lui qui garde tes chats et ta boutique.</li>
+      <li><b>Ouvre le fichier</b>Si ton navigateur te prévient, touche « Télécharger quand même ». À la fin, touche « Ouvrir ».</li>
+      <li><b>Mets à jour</b>Touche « Mettre à jour » (ou « Installer »), puis « Ouvrir ». Tu retrouves ta partie comme tu l’as laissée.</li>
+    </ol>
+    <ol class="pas-maj">
       <li><b>Accepte le téléchargement</b>Ton navigateur prévient toujours quand une appli ne vient pas du Play Store. Touche « Télécharger quand même ».</li>
       <li><b>Ouvre le fichier</b>À la fin, touche « Ouvrir ». La première fois, touche « Paramètres », active « Autoriser cette source », puis reviens en arrière.</li>
       <li><b>Installe le jeu</b>Touche « Installer ». Si Google propose d’analyser l’appli, accepte. Puis touche « Ouvrir » : la boutique est à toi.</li>
     </ol>
-    <p class="si-parti">Rien ne se passe ? <a href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk">Relance le téléchargement</a></p>
+    <p class="si-parti si-maj">Rien ne se passe ? <a href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk">Relance le téléchargement</a></p>
     <p class="si-lu pas-ios"><a class="bt rouge" data-telecharger href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk">Télécharger le jeu</a></p>
   </div></section>
   <div class="volets" aria-hidden="true"><i class="vo g"><b class="yeux"></b></i><i class="vo d"><b class="yeux"></b></i></div>
   <div class="entree">
     <h1>Félinement Vôtre</h1>
-    <div class="agir pas-ios pas-appli">
+    <div class="agir premier pas-ios pas-appli">
       <p class="papier">Ta boutique de chats, dans ton téléphone</p>
       <a class="bt rouge grand" data-telecharger href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk">Télécharger le jeu</a>
       <p class="papier petit">Pour Android. Gratuit, 78 Mo.</p>
     </div>
+    <div class="agir la-maj pas-ios pas-appli">
+      <p class="deja">Tu as déjà le jeu ?</p>
+      <a class="bt creme large" data-telecharger data-maj href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk"><i class="neuf" aria-hidden="true">Neuf</i><span>Installer la nouvelle<br>mise à jour</span></a>
+      <p class="papier petit">Version <span data-version>1.1</span> : <span data-neuf>la cantine, et de vrais miaous</span></p>
+    </div>
     <div class="agir que-ios">
       <p class="papier">Ce jeu s’installe sur un téléphone Android</p>
       <button type="button" class="bt rouge grand" data-envoyer>Envoyer le lien</button>
+      <p class="papier petit">Mise à jour <span data-version>1.1</span> : <span data-neuf>la cantine, et de vrais miaous</span></p>
     </div>
     <div class="agir que-appli">
       <p class="papier">Pour télécharger, ouvre cette page dans Chrome</p>
@@ -177,25 +196,30 @@ h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/9;align-self:center
 <main class="comptoir">
   <h2>Dans la boutique</h2>
   <ul>
-    <li><img src="carte1.webp" width="1080" height="499" alt="La boutique : un mur de casiers où sont assis une vingtaine de chats"><p>Vingt races à recueillir, du Maine Coon au Bengal</p></li>
-    <li><img src="carte2.webp" width="1080" height="499" alt="Un Ragdoll dans la baignoire, une éponge sur le dos" loading="lazy"><p>L’eau, le shampoing, le séchoir : tout se fait au doigt</p></li>
-    <li><img src="carte3.webp" width="1080" height="499" alt="La fiche de Gribouille, un Ragdoll gourmand" loading="lazy"><p>Chaque chat a son caractère</p></li>
-    <li><img src="carte4.webp" width="1080" height="499" alt="Dans le salon, un enfant et son père avec trois chats" loading="lazy"><p>Les familles jouent avec eux avant d’adopter</p></li>
+    <li><img src="carte1.webp" width="1080" height="499" alt="Un Chartreux, un Bengal et un Maine Coon mangent côte à côte dans trois gamelles"><p>Nouveau : la cantine. Tu remplis les trois gamelles, et tes chats viennent manger</p></li>
+    <li><img src="carte2.webp" width="1080" height="499" alt="La boutique : un mur de casiers où sont assis une vingtaine de chats" loading="lazy"><p>Vingt races à recueillir, du Maine Coon au Bengal</p></li>
+    <li><img src="carte3.webp" width="1080" height="499" alt="Un Ragdoll dans la baignoire, une éponge sur le dos" loading="lazy"><p>L’eau, le shampoing, le séchoir : tout se fait au doigt</p></li>
+    <li><img src="carte4.webp" width="1080" height="499" alt="La fiche de Gribouille, un Ragdoll gourmand" loading="lazy"><p>Chaque chat a son caractère</p></li>
+    <li><img src="carte5.webp" width="1080" height="499" alt="Dans le salon, un enfant et son père avec trois chats" loading="lazy"><p>Les familles jouent avec eux avant d’adopter</p></li>
   </ul>
-  <footer>Félinement Vôtre, version 1.1. Tu l’as déjà ? Télécharge-le encore et installe-le par-dessus : ta partie est gardée. Pour Android 7 ou plus récent. Le jeu marche sans internet : pas de pub, rien à payer, rien n’est envoyé.</footer>
+  <footer>Félinement Vôtre, version <span data-version>1.1</span>. Pour Android 7 ou plus récent. Le jeu marche sans internet : pas de pub, rien à payer, rien n’est envoyé.</footer>
 </main>
 <script>
 
 (function () {
   var h = document.documentElement, titre = document.getElementById('notice-titre'), ici = 'https://felinement-votre.web.app';
   function ouvrir(etat) {
-    if (h.classList.contains('ouvert')) { h.classList.remove('parti', 'lu'); h.classList.add(etat); return; }
+    h.classList.remove('parti', 'lu', 'maj'); if (h.classList.contains('ouvert')) { h.classList.add(etat); return; }
     h.classList.add('ouvre', etat); window.scrollTo({ top: 0, behavior: 'smooth' });
     requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add('ouvert'); }); });
     setTimeout(function () { titre.focus({ preventScroll: true }); }, 700);
   }
-  document.querySelectorAll('[data-telecharger]').forEach(function (a) { a.addEventListener('click', function () { setTimeout(function () { ouvrir('parti'); }, 60); }); });
+  document.querySelectorAll('[data-telecharger]').forEach(function (a) { a.addEventListener('click', function () { var e = a.hasAttribute('data-maj') || h.classList.contains('maj') ? 'maj' : 'parti'; setTimeout(function () { ouvrir(e); }, 60); }); });
   document.querySelectorAll('[data-comment]').forEach(function (b) { b.addEventListener('click', function () { ouvrir('lu'); }); });
+  // la dernière version et ce qu'elle apporte : la page les lit toute seule
+  if (window.fetch) fetch('https://raw.githubusercontent.com/nathancalice82-ux/rue-des-jeux/chats-maj/maj.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    [['version', /^version (\S+)$/m], ['neuf', /^titre (.+)$/m]].forEach(function (x) { var m = x[1].exec(t); if (m) document.querySelectorAll('[data-' + x[0] + ']').forEach(function (e) { e.textContent = m[1]; }); });
+  }).catch(function () {});
   document.querySelectorAll('[data-envoyer]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (navigator.share) { navigator.share({ title: 'Félinement Vôtre', text: 'Un jeu de boutique de chats, pour Android', url: ici }).catch(function () {}); return; }
