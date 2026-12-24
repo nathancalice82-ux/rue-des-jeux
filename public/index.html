@@ -86,7 +86,7 @@ h1{--W:min(90vw,430px);flex:none;width:var(--W);height:calc(var(--W)*.5);margin:
 .notice li b{display:block;margin-bottom:1px;font:900 23px/1.1 Peinte,sans-serif}
 .notice li::before{content:counter(n);position:absolute;left:0;top:1px;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 2.5px #b8232f,inset 0 0 0 5px var(--papier),inset 0 0 0 6px #b8232f;font:900 27px/1 Peinte,sans-serif;color:#b8232f;transform:rotate(-9deg)}
 .notice li:nth-child(2)::before{transform:rotate(6deg)}.notice li:nth-child(3)::before{transform:rotate(-3deg)}
-.notice p{margin:0 0 8px;text-align:center}
+.notice p{margin:0 0 8px;text-align:center}.notice .apres{color:#1b2f66;font-weight:700;text-wrap:balance}
 
 /* quand on ouvre */
 .ouvre .notice{display:block;animation:monte .62s .62s cubic-bezier(.25,1.15,.5,1) both}
@@ -163,6 +163,7 @@ h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/12;align-self:start
       <li><b>Ouvre le fichier</b>À la fin, touche « Ouvrir ». La première fois, touche « Paramètres », active « Autoriser cette source », puis reviens en arrière.</li>
       <li><b>Installe le jeu</b>Touche « Installer ». Si Google propose d’analyser l’appli, accepte. Puis touche « Ouvrir » : la boutique est à toi.</li>
     </ol>
+    <p class="si-maj apres">Après celle-là, ton jeu se met à jour tout seul.</p>
     <p class="si-parti si-maj">Rien ne se passe ? <a href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk">Relance le téléchargement</a></p>
     <p class="si-lu pas-ios"><a class="bt rouge" data-telecharger href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk">Télécharger le jeu</a></p>
   </div></section>
@@ -177,12 +178,12 @@ h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/12;align-self:start
     <div class="agir la-maj pas-ios pas-appli">
       <p class="deja">Tu as déjà le jeu ?</p>
       <a class="bt creme large" data-telecharger data-maj href="https://github.com/nathancalice82-ux/rue-des-jeux/raw/chats-android/Felinement-Votre.apk"><i class="neuf" aria-hidden="true">Neuf</i><span>Installer la nouvelle<br>mise à jour</span></a>
-      <p class="papier petit">Version <span data-version>1.1</span> : <span data-neuf>la cantine, et de vrais miaous</span></p>
+      <p class="papier petit">Version <span data-version>1.2</span> : <span data-neuf>le jeu se met à jour tout seul</span></p>
     </div>
     <div class="agir que-ios">
       <p class="papier">Ce jeu s’installe sur un téléphone Android</p>
       <button type="button" class="bt rouge grand" data-envoyer>Envoyer le lien</button>
-      <p class="papier petit">Mise à jour <span data-version>1.1</span> : <span data-neuf>la cantine, et de vrais miaous</span></p>
+      <p class="papier petit">Mise à jour <span data-version>1.2</span> : <span data-neuf>le jeu se met à jour tout seul</span></p>
     </div>
     <div class="agir que-appli">
       <p class="papier">Pour télécharger, ouvre cette page dans Chrome</p>
@@ -202,7 +203,7 @@ h1{--W:min(44vw,calc(var(--H)*.98));grid-column:1;grid-row:1/12;align-self:start
     <li><img src="carte4.webp" width="1080" height="499" alt="La fiche de Gribouille, un Ragdoll gourmand" loading="lazy"><p>Chaque chat a son caractère</p></li>
     <li><img src="carte5.webp" width="1080" height="499" alt="Dans le salon, un enfant et son père avec trois chats" loading="lazy"><p>Les familles jouent avec eux avant d’adopter</p></li>
   </ul>
-  <footer>Félinement Vôtre, version <span data-version>1.1</span>. Pour Android 7 ou plus récent. Le jeu marche sans internet : pas de pub, rien à payer, rien n’est envoyé.</footer>
+  <footer>Félinement Vôtre, version <span data-version>1.2</span>. Pour Android 7 ou plus récent. Le jeu marche sans internet, il s’en sert seulement pour prendre ses mises à jour. Pas de pub, rien à payer, rien n’est envoyé.</footer>
 </main>
 <script>
 
