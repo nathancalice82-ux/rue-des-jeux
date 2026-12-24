@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "site": "felinement-votre",
+    "public": "public",
+    "ignore": ["**/.*"],
+    "headers": [
+      { "source": "**", "headers": [ { "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" } ] },
+      { "source": "**/*.@(webp|woff2|png|jpg)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800" } ] },
+      { "source": "/", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] }
+    ]
+  }
+}
